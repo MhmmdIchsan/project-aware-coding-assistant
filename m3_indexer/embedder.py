@@ -146,7 +146,9 @@ class VectorStore:
         if not chunks:
             return {}
 
-        chunk_id_map: dict[str, str] = {}
+        # FIX R4B: Store ALL chunk_ids per node, not just the first one
+        # chunk_id_map: dict[str, list[str]] = {node_id: [chunk_id1, chunk_id2, ...]}
+        chunk_id_map: dict[str, list[str]] = {}
 
         for batch_start in range(0, len(chunks), batch_size):
             batch = chunks[batch_start: batch_start + batch_size]
@@ -175,10 +177,11 @@ class VectorStore:
                 metadatas=metadatas,
             )
 
-            # Record first chunk_id per node_id
+            # Record ALL chunk_ids per node_id (was: only first chunk_id)
             for chunk in batch:
                 if chunk.node_id not in chunk_id_map:
-                    chunk_id_map[chunk.node_id] = chunk.chunk_id
+                    chunk_id_map[chunk.node_id] = []
+                chunk_id_map[chunk.node_id].append(chunk.chunk_id)
 
         return chunk_id_map
 

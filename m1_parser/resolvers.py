@@ -470,6 +470,26 @@ def resolve(
     all_edges.extend(defined_by_edges)
 
     # ----------------------------------------------------------------
+    # R2B — REVERSE defined_by edges: Migration → Model (for forward traversal)
+    # --------  When analyzing impact of migration changes, we need to find
+    #           models that depend on it. Create reverse edges for impact analysis.
+    # ----------------------------------------------------------------
+    reverse_defined_by_edges = []
+    now_iso = _now_iso()
+    for edge in defined_by_edges:
+        # Create reverse: Migration → Model
+        # (so forward traversal from migration finds dependent models)
+        reverse_edge = Edge(
+            edge_type=EdgeType.DEFINED_BY,  # Keep same type for semantics
+            source_node_id=edge.target_node_id,  # Migration source
+            target_node_id=edge.source_node_id,  # Model target
+            confidence=Confidence.HIGH,
+            extracted_at=now_iso,
+        )
+        reverse_defined_by_edges.append(reverse_edge)
+    all_edges.extend(reverse_defined_by_edges)
+
+    # ----------------------------------------------------------------
     # R3 — Validate dispatches_to edges
     # ----------------------------------------------------------------
     node_map = {n.node_id: n for n in all_nodes}

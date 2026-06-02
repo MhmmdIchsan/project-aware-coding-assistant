@@ -1,0 +1,10 @@
+{
+  "project_path": "tests/fixtures",
+  "indexed_at": "2026-06-02T04:13:35Z",
+  "nodes": 39,
+  "edges": 47,
+  "chunks": 43,
+  "unresolved": 8,
+  "elapsed_s": 2.37,
+  "embedding": "stub"
+}

@@ -289,7 +289,11 @@ class ContextRetriever:
 
     def _run_lane_a(self, traversal: TraversalResult) -> list[RankedChunk]:
         """
-        Fetch chunks for all nodes found in BFS traversal.
+        Fetch ALL chunks for nodes found in BFS traversal.
+        
+        KEY FIX (R4B): Use updated chunk_id_map which now stores lists of all
+        chunk_ids per node (instead of just one chunk_id per node).
+        
         hop_depth determines structural confidence.
         """
         chunks: list[RankedChunk] = []
@@ -302,15 +306,23 @@ class ContextRetriever:
         for nid in traversal.potential:
             hop_map[nid] = 3
 
-        # Collect chunk_ids for all traversal nodes
+        # Collect ALL chunk_ids for all traversal nodes
+        # (chunk_id_map now has dict[str, list[str]] format)
         chunk_ids_to_fetch: list[str] = []
         nid_for_chunk: dict[str, str] = {}  # chunk_id → node_id
 
         for nid, hop in hop_map.items():
-            cid = self._chunk_id_map.get(nid)
-            if cid:
-                chunk_ids_to_fetch.append(cid)
-                nid_for_chunk[cid] = nid
+            cids = self._chunk_id_map.get(nid)
+            # Handle both old format (single string) and new format (list)
+            if cids:
+                if isinstance(cids, list):
+                    chunk_ids_to_fetch.extend(cids)
+                    for cid in cids:
+                        nid_for_chunk[cid] = nid
+                else:
+                    # Backward compatibility: if still a string, treat as single chunk
+                    chunk_ids_to_fetch.append(cids)
+                    nid_for_chunk[cids] = nid
 
         if not chunk_ids_to_fetch:
             return chunks

@@ -176,11 +176,13 @@ def index(project_path: str, db_dir: str, config: str, verbose: bool):
         sys.exit(1)
 
     # --- Write chunk_ids back to KG nodes + save index meta ---
+    # FIX R4B: chunk_id_map now contains lists of chunk_ids, not single strings
     click.echo("⚙️  [3/3] Saving index metadata...")
-    for node_id, chunk_id in chunk_id_map.items():
+    for node_id, chunk_ids in chunk_id_map.items():
         node = kg.get_node(node_id)
         if node:
-            node.chunk_id = chunk_id
+            # Store the first chunk_id on the node (for backward compatibility)
+            node.chunk_id = chunk_ids[0] if isinstance(chunk_ids, list) else chunk_ids
 
     # Persist KG as node list JSON (lightweight — no full graph serialization needed)
     import pickle
