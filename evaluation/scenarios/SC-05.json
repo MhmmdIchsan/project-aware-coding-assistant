@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-05",
+  "type": "T1",
+  "complexity": "Medium",
+  "description": "Add unique index on tags.slug column",
+  "query": "I want to add a unique index on the slug column in the tags migration. What is affected?",
+  "source_node_id": "2024_01_01_000003_create_tags_table",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\Tag"
+    ],
+    "indirect": [
+      "App\\Models\\Post",
+      "App\\Http\\Controllers\\PostController"
+    ],
+    "potential": [
+      "App\\Models\\Comment",
+      "App\\Models\\User",
+      "App\\Http\\Controllers\\CommentController",
+      "App\\Http\\Controllers\\Admin\\DashboardController",
+      "GET:/posts",
+      "POST:/posts",
+      "GET:/posts/create"
+    ]
+  },
+  "notes": "Tag migration \u2192 Tag model \u2192 Post (belongsToMany) \u2192 PostController"
+}

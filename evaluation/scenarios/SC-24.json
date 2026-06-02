@@ -1,0 +1,20 @@
+{
+  "scenario_id": "SC-24",
+  "type": "T6",
+  "complexity": "High",
+  "description": "Move admin routes to separate prefix and controller",
+  "query": "I want to restructure admin routes to use a new AdminController instead of DashboardController. What is affected?",
+  "source_node_id": "App\\Http\\Controllers\\Admin\\DashboardController",
+  "ground_truth": {
+    "direct": [
+      "GET:/admin/dashboard",
+      "GET:/admin/users"
+    ],
+    "indirect": [],
+    "potential": [
+      "admin.dashboard",
+      "admin.users"
+    ]
+  },
+  "notes": "DashboardController maps to admin routes and admin views"
+}

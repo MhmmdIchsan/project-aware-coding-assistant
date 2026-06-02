@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SC-04",
+  "type": "T1",
+  "complexity": "Medium",
+  "description": "Add 'email_verified_at' column to users migration",
+  "query": "Adding a new nullable column to the users migration. What components depend on the users table?",
+  "source_node_id": "2024_01_01_000000_create_users_table",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\User"
+    ],
+    "indirect": [
+      "App\\Models\\Comment",
+      "App\\Models\\Post",
+      "App\\Http\\Controllers\\Admin\\DashboardController"
+    ],
+    "potential": [
+      "App\\Http\\Controllers\\CommentController",
+      "App\\Models\\Tag",
+      "App\\Http\\Controllers\\PostController",
+      "GET:/admin/dashboard",
+      "GET:/admin/users"
+    ]
+  },
+  "notes": "User migration \u2192 User model \u2192 Dashboard (uses User) \u2192 admin routes"
+}

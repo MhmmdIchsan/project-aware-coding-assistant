@@ -1,0 +1,31 @@
+{
+  "scenario_id": "SC-10",
+  "type": "T2",
+  "complexity": "Low",
+  "description": "Change User model $hidden fields",
+  "query": "I want to modify the $hidden array in the User model to add 'api_token'. What is affected?",
+  "source_node_id": "App\\Models\\User",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\Comment",
+      "App\\Models\\Post",
+      "App\\Http\\Controllers\\Admin\\DashboardController"
+    ],
+    "indirect": [
+      "App\\Http\\Controllers\\CommentController",
+      "App\\Models\\Tag",
+      "App\\Http\\Controllers\\PostController",
+      "GET:/admin/dashboard",
+      "GET:/admin/users"
+    ],
+    "potential": [
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}",
+      "GET:/posts",
+      "POST:/posts",
+      "GET:/posts/create"
+    ]
+  },
+  "notes": "User model change propagates to all components using User"
+}

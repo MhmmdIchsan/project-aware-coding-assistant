@@ -1,0 +1,18 @@
+{
+  "scenario_id": "SC-14",
+  "type": "T3",
+  "complexity": "Low",
+  "description": "Add auth middleware to CommentController",
+  "query": "I want to add auth middleware to all CommentController methods via constructor. What is affected?",
+  "source_node_id": "App\\Http\\Controllers\\CommentController",
+  "ground_truth": {
+    "direct": [
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}"
+    ],
+    "indirect": [],
+    "potential": []
+  },
+  "notes": "CommentController maps directly to comment routes only"
+}

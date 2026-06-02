@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-17",
+  "type": "T4",
+  "complexity": "Medium",
+  "description": "Remove PostService::delete method",
+  "query": "I want to remove the delete() method from PostService. Which components call this method?",
+  "source_node_id": "App\\Http\\Controllers\\PostController",
+  "ground_truth": {
+    "direct": [
+      "GET:/posts",
+      "GET:/posts/create",
+      "POST:/posts",
+      "GET:/posts/{post}",
+      "GET:/posts/{post}/edit",
+      "PUT:/posts/{post}",
+      "DELETE:/posts/{post}"
+    ],
+    "indirect": [],
+    "potential": [
+      "posts.index",
+      "posts.create",
+      "posts.show",
+      "posts.edit"
+    ]
+  },
+  "notes": "PostController::destroy calls postService-&gt;delete()"
+}

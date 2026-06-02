@@ -1,0 +1,33 @@
+# project-aware-assistant configuration
+# All values here are defaults — override via CLI flags
+
+# LLM Provider
+llm:
+  provider: ollama          # ollama | claude | stub
+  model: llama3.2           # ollama model name; ignored for claude
+  base_url: http://localhost:11434  # Ollama server URL
+
+# Knowledge Graph
+kg:
+  max_depth: 3              # BFS max depth (GS2 — frozen)
+
+# RAG / Vector Store
+rag:
+  top_k: 10                 # Lane B top-k results
+  min_similarity: 0.30      # cosine similarity threshold
+  embedding_model: text-embedding-3-small  # OpenAI model (if using OpenAI embedding)
+
+# Context budget (tokens)
+context:
+  total_tokens: 4000
+  lane_a_pct: 0.40          # structural (graph-seeded)
+  lane_b_pct: 0.40          # semantic (query-similarity)
+
+# Ablation mode (for evaluation baselines)
+# Options: hybrid | kg_only | rag_only
+ablation: hybrid
+
+# Output
+output:
+  logs_dir: logs/           # LLM call logs per run
+  results_dir: results/     # ImpactReport JSON outputs

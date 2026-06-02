@@ -1,0 +1,31 @@
+{
+  "scenario_id": "SC-23",
+  "type": "T6",
+  "complexity": "High",
+  "description": "Rename User model to Member (multi-component change)",
+  "query": "I want to rename the User model class to Member and update all references. What is the full impact?",
+  "source_node_id": "App\\Models\\User",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\Comment",
+      "App\\Models\\Post",
+      "App\\Http\\Controllers\\Admin\\DashboardController"
+    ],
+    "indirect": [
+      "App\\Http\\Controllers\\CommentController",
+      "App\\Models\\Tag",
+      "App\\Http\\Controllers\\PostController",
+      "GET:/admin/dashboard",
+      "GET:/admin/users"
+    ],
+    "potential": [
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}",
+      "GET:/posts",
+      "POST:/posts",
+      "GET:/posts/create"
+    ]
+  },
+  "notes": "Cross-cutting: User is referenced by Comment, Post (relationships), Dashboard, UserController"
+}

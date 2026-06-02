@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-19",
+  "type": "T4",
+  "complexity": "Low",
+  "description": "Extract TagService from PostController",
+  "query": "I want to move tag logic from PostController into a dedicated TagService. What routes are at risk?",
+  "source_node_id": "App\\Http\\Controllers\\PostController",
+  "ground_truth": {
+    "direct": [
+      "GET:/posts",
+      "GET:/posts/create",
+      "POST:/posts",
+      "GET:/posts/{post}",
+      "GET:/posts/{post}/edit",
+      "PUT:/posts/{post}",
+      "DELETE:/posts/{post}"
+    ],
+    "indirect": [],
+    "potential": [
+      "posts.index",
+      "posts.create",
+      "posts.show",
+      "posts.edit"
+    ]
+  },
+  "notes": "Refactoring PostController \u2192 all its routes at risk"
+}

@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-21",
+  "type": "T5",
+  "complexity": "Low",
+  "description": "Add rate limiting middleware to POST:/posts",
+  "query": "I want to add throttle:60,1 middleware to the POST:/posts route. What is the impact?",
+  "source_node_id": "POST:/posts",
+  "ground_truth": {
+    "direct": [],
+    "indirect": [],
+    "potential": []
+  },
+  "notes": "Route change \u2014 no downstream KG dependents. Impact is runtime-only (not static)."
+}

@@ -1,0 +1,34 @@
+{
+  "scenario_id": "SC-08",
+  "type": "T2",
+  "complexity": "Medium",
+  "description": "Remove belongsToMany tags relationship from Post",
+  "query": "I want to remove the tags() relationship from the Post model. What will break?",
+  "source_node_id": "App\\Models\\Post",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\Comment",
+      "App\\Models\\User",
+      "App\\Models\\Tag",
+      "App\\Http\\Controllers\\PostController",
+      "App\\Http\\Controllers\\CommentController",
+      "App\\Http\\Controllers\\Admin\\DashboardController"
+    ],
+    "indirect": [
+      "GET:/posts",
+      "GET:/posts/create",
+      "POST:/posts",
+      "GET:/posts/{post}",
+      "GET:/posts/{post}/edit",
+      "PUT:/posts/{post}",
+      "DELETE:/posts/{post}",
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}",
+      "GET:/admin/dashboard",
+      "GET:/admin/users"
+    ],
+    "potential": []
+  },
+  "notes": "PostController uses Tag model via tags() relationship"
+}

@@ -1,0 +1,36 @@
+{
+  "scenario_id": "SC-01",
+  "type": "T1",
+  "complexity": "High",
+  "description": "Add new column 'slug' to posts table migration",
+  "query": "I want to add a new 'slug' column to the posts migration. What components will be affected?",
+  "source_node_id": "2024_01_01_000001_create_posts_table",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\Post"
+    ],
+    "indirect": [
+      "App\\Models\\Comment",
+      "App\\Models\\User",
+      "App\\Models\\Tag",
+      "App\\Http\\Controllers\\PostController",
+      "App\\Http\\Controllers\\CommentController",
+      "App\\Http\\Controllers\\Admin\\DashboardController"
+    ],
+    "potential": [
+      "GET:/posts",
+      "POST:/posts",
+      "GET:/posts/create",
+      "GET:/posts/{post}",
+      "GET:/posts/{post}/edit",
+      "PUT:/posts/{post}",
+      "DELETE:/posts/{post}",
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}",
+      "GET:/admin/dashboard",
+      "GET:/admin/users"
+    ]
+  },
+  "notes": "Migration change \u2192 Model must update $fillable/$casts \u2192 Controllers that use Model affected"
+}

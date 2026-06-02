@@ -1,0 +1,35 @@
+{
+  "query": "What does PostController depend on?",
+  "source_node_id": "App\\Http\\Controllers\\PostController",
+  "provider": "stub",
+  "model": "stub/llama3.2",
+  "direct": [
+    {
+      "node_id": "App\\Http\\Controllers\\PostController",
+      "node_type": "Controller",
+      "reason": "Stub: directly depends on changed component",
+      "dependency_chain": [
+        "App\\Http\\Controllers\\PostController"
+      ],
+      "confidence": "HIGH",
+      "source": "semantic"
+    }
+  ],
+  "indirect": [
+    {
+      "node_id": "App\\Models\\Post",
+      "node_type": "Model",
+      "reason": "Stub: indirectly affected via dependency chain",
+      "dependency_chain": [
+        "App\\Models\\Post"
+      ],
+      "confidence": "MEDIUM",
+      "source": "structural"
+    }
+  ],
+  "potential": [],
+  "reasoning_text": "Stub analysis: The changed component affects the above components based on static dependency extraction and semantic retrieval.",
+  "summary": "Stub impact analysis — replace with real LLM for production.",
+  "hallucinations_removed": 2,
+  "parse_attempts": 1
+}

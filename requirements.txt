@@ -1,0 +1,33 @@
+# project-aware-assistant dependencies
+# Pinned versions for reproducibility (RESEARCH_CONTEXT.md)
+# Install: pip install -r requirements.txt
+
+# PHP AST parsing
+tree-sitter==0.25.2
+tree-sitter-php==0.24.1
+
+# Knowledge Graph
+networkx==3.6.1
+
+# Vector DB (local, no server needed)
+chromadb==1.5.9
+
+# Embedding + LLM APIs
+openai==2.38.0          # text-embedding-3-small + optional GPT-4o
+
+# Llama via Ollama (PRIMARY LLM)
+# Install Ollama server from: https://ollama.com/download
+# Then: ollama pull llama3.2
+ollama==0.6.2
+
+# Optional: Anthropic Claude (ablation)
+# anthropic>=0.40.0
+
+# CLI
+click==8.4.1
+
+# Config
+pyyaml>=6.0
+
+# HTTP (used by OllamaProvider health check)
+requests==2.33.1

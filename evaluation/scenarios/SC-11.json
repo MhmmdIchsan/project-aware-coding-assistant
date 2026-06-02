@@ -1,0 +1,35 @@
+{
+  "scenario_id": "SC-11",
+  "type": "T2",
+  "complexity": "Low",
+  "description": "Add cast for Tag model name field",
+  "query": "I want to add a cast to lowercase for the 'name' field in Tag model. What is affected?",
+  "source_node_id": "App\\Models\\Tag",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\Post",
+      "App\\Http\\Controllers\\PostController"
+    ],
+    "indirect": [
+      "App\\Models\\Comment",
+      "App\\Models\\User",
+      "App\\Http\\Controllers\\CommentController",
+      "App\\Http\\Controllers\\Admin\\DashboardController",
+      "GET:/posts",
+      "GET:/posts/create",
+      "POST:/posts",
+      "GET:/posts/{post}",
+      "GET:/posts/{post}/edit",
+      "PUT:/posts/{post}",
+      "DELETE:/posts/{post}"
+    ],
+    "potential": [
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}",
+      "GET:/admin/dashboard",
+      "GET:/admin/users"
+    ]
+  },
+  "notes": "Tag is only used via Post, so impact is narrower"
+}

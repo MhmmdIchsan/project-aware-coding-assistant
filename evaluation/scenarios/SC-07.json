@@ -1,0 +1,34 @@
+{
+  "scenario_id": "SC-07",
+  "type": "T2",
+  "complexity": "Medium",
+  "description": "Add new fillable field to Post model",
+  "query": "I want to add 'excerpt' to the Post model $fillable array. What needs to be updated?",
+  "source_node_id": "App\\Models\\Post",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\Comment",
+      "App\\Models\\User",
+      "App\\Models\\Tag",
+      "App\\Http\\Controllers\\PostController",
+      "App\\Http\\Controllers\\CommentController",
+      "App\\Http\\Controllers\\Admin\\DashboardController"
+    ],
+    "indirect": [
+      "GET:/posts",
+      "GET:/posts/create",
+      "POST:/posts",
+      "GET:/posts/{post}",
+      "GET:/posts/{post}/edit",
+      "PUT:/posts/{post}",
+      "DELETE:/posts/{post}",
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}",
+      "GET:/admin/dashboard",
+      "GET:/admin/users"
+    ],
+    "potential": []
+  },
+  "notes": "Model change propagates to all controllers and routes that use Post"
+}

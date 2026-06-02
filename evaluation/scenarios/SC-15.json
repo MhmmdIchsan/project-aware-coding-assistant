@@ -1,0 +1,20 @@
+{
+  "scenario_id": "SC-15",
+  "type": "T3",
+  "complexity": "Low",
+  "description": "Change UserController to use UserService",
+  "query": "I want to refactor UserController to inject a UserService dependency. What needs updating?",
+  "source_node_id": "App\\Http\\Controllers\\UserController",
+  "ground_truth": {
+    "direct": [
+      "GET:/profile",
+      "PUT:/profile",
+      "GET:/about"
+    ],
+    "indirect": [],
+    "potential": [
+      "profile.show"
+    ]
+  },
+  "notes": "UserController only maps to profile and about routes"
+}

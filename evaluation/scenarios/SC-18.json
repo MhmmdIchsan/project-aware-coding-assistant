@@ -1,0 +1,18 @@
+{
+  "scenario_id": "SC-18",
+  "type": "T4",
+  "complexity": "Medium",
+  "description": "Add new dependency to CommentService constructor",
+  "query": "I want to add a NotificationService dependency to CommentService constructor. What is affected?",
+  "source_node_id": "App\\Http\\Controllers\\CommentController",
+  "ground_truth": {
+    "direct": [
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}"
+    ],
+    "indirect": [],
+    "potential": []
+  },
+  "notes": "CommentController depends on CommentService \u2192 routes affected"
+}

@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-12",
+  "type": "T3",
+  "complexity": "Low",
+  "description": "Add new method to PostController",
+  "query": "I want to add a 'publish' method to PostController. What routes need to be updated?",
+  "source_node_id": "App\\Http\\Controllers\\PostController",
+  "ground_truth": {
+    "direct": [
+      "GET:/posts",
+      "GET:/posts/create",
+      "POST:/posts",
+      "GET:/posts/{post}",
+      "GET:/posts/{post}/edit",
+      "PUT:/posts/{post}",
+      "DELETE:/posts/{post}"
+    ],
+    "indirect": [],
+    "potential": [
+      "posts.index",
+      "posts.create",
+      "posts.show",
+      "posts.edit"
+    ]
+  },
+  "notes": "Controller directly dispatched by routes; views potentially need updates"
+}

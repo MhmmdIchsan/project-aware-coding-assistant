@@ -1,0 +1,31 @@
+{
+  "scenario_id": "SC-09",
+  "type": "T2",
+  "complexity": "Medium",
+  "description": "Add new scope to Comment model",
+  "query": "I want to add a scopeApproved() method to the Comment model. What components are affected?",
+  "source_node_id": "App\\Models\\Comment",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\User",
+      "App\\Models\\Post",
+      "App\\Http\\Controllers\\CommentController"
+    ],
+    "indirect": [
+      "App\\Http\\Controllers\\Admin\\DashboardController",
+      "App\\Models\\Tag",
+      "App\\Http\\Controllers\\PostController",
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}"
+    ],
+    "potential": [
+      "GET:/admin/dashboard",
+      "GET:/admin/users",
+      "GET:/posts",
+      "POST:/posts",
+      "GET:/posts/create"
+    ]
+  },
+  "notes": "Scope methods don't change external interface much but affect all consumers"
+}

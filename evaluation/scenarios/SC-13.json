@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-13",
+  "type": "T3",
+  "complexity": "Medium",
+  "description": "Rename PostController::store to PostController::create",
+  "query": "I want to rename the store() method in PostController to create(). What breaks?",
+  "source_node_id": "App\\Http\\Controllers\\PostController",
+  "ground_truth": {
+    "direct": [
+      "GET:/posts",
+      "GET:/posts/create",
+      "POST:/posts",
+      "GET:/posts/{post}",
+      "GET:/posts/{post}/edit",
+      "PUT:/posts/{post}",
+      "DELETE:/posts/{post}"
+    ],
+    "indirect": [],
+    "potential": [
+      "posts.index",
+      "posts.create",
+      "posts.show",
+      "posts.edit"
+    ]
+  },
+  "notes": "Method rename breaks route dispatch_to mapping"
+}

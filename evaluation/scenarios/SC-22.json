@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-22",
+  "type": "T5",
+  "complexity": "Low",
+  "description": "Deprecate GET:/admin/dashboard route",
+  "query": "I want to remove the GET:/admin/dashboard route. What else uses or links to this route?",
+  "source_node_id": "GET:/admin/dashboard",
+  "ground_truth": {
+    "direct": [],
+    "indirect": [],
+    "potential": []
+  },
+  "notes": "Route is a leaf source \u2014 no KG dependents. But backward: dispatches to DashboardController."
+}

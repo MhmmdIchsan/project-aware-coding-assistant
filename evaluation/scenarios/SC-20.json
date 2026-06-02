@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-20",
+  "type": "T5",
+  "complexity": "Low",
+  "description": "Change GET:/posts URI to GET:/articles",
+  "query": "I want to change the URI from /posts to /articles for the posts listing route. What breaks?",
+  "source_node_id": "GET:/posts",
+  "ground_truth": {
+    "direct": [],
+    "indirect": [],
+    "potential": []
+  },
+  "notes": "Route is a source node \u2014 forward traversal finds no dependents (routes are not depended upon). Backward: dispatches to PostController."
+}

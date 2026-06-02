@@ -1,0 +1,55 @@
+{
+  "query": "q",
+  "source_node_id": "App\\Models\\Post",
+  "provider": "stub",
+  "model": "stub/llama3.2",
+  "direct": [
+    {
+      "node_id": "App\\Models\\Post",
+      "node_type": "Model",
+      "reason": "Stub: directly depends on changed component",
+      "dependency_chain": [
+        "App\\Models\\Post"
+      ],
+      "confidence": "HIGH",
+      "source": "semantic"
+    },
+    {
+      "node_id": "App\\Models\\Comment",
+      "node_type": "Model",
+      "reason": "Stub: directly depends on changed component",
+      "dependency_chain": [
+        "App\\Models\\Comment"
+      ],
+      "confidence": "HIGH",
+      "source": "structural"
+    }
+  ],
+  "indirect": [
+    {
+      "node_id": "App\\Models\\Tag",
+      "node_type": "Model",
+      "reason": "Stub: indirectly affected via dependency chain",
+      "dependency_chain": [
+        "App\\Models\\Tag"
+      ],
+      "confidence": "MEDIUM",
+      "source": "structural"
+    },
+    {
+      "node_id": "App\\Models\\User",
+      "node_type": "Model",
+      "reason": "Stub: indirectly affected via dependency chain",
+      "dependency_chain": [
+        "App\\Models\\User"
+      ],
+      "confidence": "MEDIUM",
+      "source": "structural"
+    }
+  ],
+  "potential": [],
+  "reasoning_text": "Stub analysis: The changed component affects the above components based on static dependency extraction and semantic retrieval.",
+  "summary": "Stub impact analysis — replace with real LLM for production.",
+  "hallucinations_removed": 0,
+  "parse_attempts": 1
+}

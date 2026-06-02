@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-16",
+  "type": "T4",
+  "complexity": "Medium",
+  "description": "Rename PostService::getAllPaginated to PostService::paginate",
+  "query": "I want to rename PostService::getAllPaginated() to paginate(). What controllers will break?",
+  "source_node_id": "App\\Http\\Controllers\\PostController",
+  "ground_truth": {
+    "direct": [
+      "GET:/posts",
+      "GET:/posts/create",
+      "POST:/posts",
+      "GET:/posts/{post}",
+      "GET:/posts/{post}/edit",
+      "PUT:/posts/{post}",
+      "DELETE:/posts/{post}"
+    ],
+    "indirect": [],
+    "potential": [
+      "posts.index",
+      "posts.create",
+      "posts.show",
+      "posts.edit"
+    ]
+  },
+  "notes": "Service rename breaks controller that calls it; routes are downstream"
+}

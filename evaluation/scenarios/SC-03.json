@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-03",
+  "type": "T1",
+  "complexity": "Medium",
+  "description": "Add foreign key constraint to comments migration",
+  "query": "I want to add a new foreign key to the comments table. What will be affected?",
+  "source_node_id": "2024_01_01_000002_create_comments_table",
+  "ground_truth": {
+    "direct": [
+      "App\\Models\\Comment"
+    ],
+    "indirect": [
+      "App\\Models\\User",
+      "App\\Models\\Post",
+      "App\\Http\\Controllers\\CommentController"
+    ],
+    "potential": [
+      "App\\Http\\Controllers\\Admin\\DashboardController",
+      "App\\Models\\Tag",
+      "App\\Http\\Controllers\\PostController",
+      "GET:/posts/{post}/comments",
+      "POST:/posts/{post}/comments",
+      "DELETE:/posts/{post}/comments/{comment}"
+    ]
+  },
+  "notes": "Comments migration \u2192 Comment model \u2192 CommentController \u2192 comment routes"
+}
