@@ -37,10 +37,10 @@ from m3_indexer.embedder import VectorStore
 # Constants (per RESEARCH_CONTEXT.md)
 # ---------------------------------------------------------------------------
 
-TOTAL_TOKEN_BUDGET   = 4000
-LANE_A_BUDGET        = int(TOTAL_TOKEN_BUDGET * 0.40)   # 1600
-LANE_B_BUDGET        = int(TOTAL_TOKEN_BUDGET * 0.40)   # 1600
-PROMPT_BUDGET        = int(TOTAL_TOKEN_BUDGET * 0.20)   # 800  (reserved)
+TOTAL_TOKEN_BUDGET   = 3000   # balanced: enough context, fits in 4096 ctx window
+LANE_A_BUDGET        = int(TOTAL_TOKEN_BUDGET * 0.40)   # 1200
+LANE_B_BUDGET        = int(TOTAL_TOKEN_BUDGET * 0.40)   # 1200
+PROMPT_BUDGET        = int(TOTAL_TOKEN_BUDGET * 0.20)   # 600  (reserved)
 
 LANE_WEIGHT_BOTH     = 1.2   # chunk in both lanes → highest priority
 LANE_WEIGHT_A_ONLY   = 1.0   # structural only
@@ -117,22 +117,22 @@ class MergedContext:
         """
         return {c.node_id for c in self.merged_chunks}
 
-    def to_prompt_context(self) -> str:
+    def to_prompt_context(self, max_chunk_chars: int = 300) -> str:
         """
         Render merged chunks as a structured text block for the LLM prompt.
-        Format:
-          --- [NodeType] node_id :: method_name ---
-          <chunk content>
+        Truncates each chunk to max_chunk_chars to avoid context overflow.
         """
         lines: list[str] = []
         for chunk in self.merged_chunks:
             header = (
-                f"--- [{chunk.node_type}] {chunk.node_id}"
-                f" :: {chunk.method_name}"
-                f" [lane={chunk.lane}, rank={chunk.rank_score:.3f}] ---"
+                f"[{chunk.node_type}] {chunk.node_id}::{chunk.method_name}"
+                f" (lane={chunk.lane})"
             )
             lines.append(header)
-            lines.append(chunk.content.strip())
+            content = chunk.content.strip()
+            if len(content) > max_chunk_chars:
+                content = content[:max_chunk_chars] + "..."
+            lines.append(content)
             lines.append("")
         return "\n".join(lines)
 
@@ -308,9 +308,15 @@ class ContextRetriever:
 
         for nid, hop in hop_map.items():
             cid = self._chunk_id_map.get(nid)
-            if cid:
-                chunk_ids_to_fetch.append(cid)
-                nid_for_chunk[cid] = nid
+            if not cid:
+                continue
+            # Ensure cid is a string (guard against list values)
+            if isinstance(cid, list):
+                cid = cid[0] if cid else None
+            if not cid or not isinstance(cid, str):
+                continue
+            chunk_ids_to_fetch.append(cid)
+            nid_for_chunk[cid] = nid
 
         if not chunk_ids_to_fetch:
             return chunks

@@ -179,8 +179,9 @@ def index(project_path: str, db_dir: str, config: str, verbose: bool):
     click.echo("⚙️  [3/3] Saving index metadata...")
     for node_id, chunk_id in chunk_id_map.items():
         node = kg.get_node(node_id)
-        if node:
-            node.chunk_id = chunk_id
+        if node and chunk_id:
+            # Ensure chunk_id is always a string
+            node.chunk_id = chunk_id[0] if isinstance(chunk_id, list) else str(chunk_id)
 
     # Persist KG as node list JSON (lightweight — no full graph serialization needed)
     import pickle
@@ -224,8 +225,10 @@ def index(project_path: str, db_dir: str, config: str, verbose: bool):
 @click.option("--config",   default="config.yaml", help="Config file path")
 @click.option("--output",   default=None, help="Save ImpactReport JSON to file")
 @click.option("--verbose",  is_flag=True, help="Show retrieved context")
+@click.option("--budget",   default=None, type=int,
+              help="Token budget for context (default: 2000 for local models)")
 def analyze(project_path, query, node_id, mode, provider, model,
-            ablation, db_dir, config, output, verbose):
+            ablation, db_dir, config, output, verbose, budget):
     """
     Run impact analysis for a code change scenario.
 
@@ -271,6 +274,11 @@ def analyze(project_path, query, node_id, mode, provider, model,
         "kg_only": RetrieverConfig.kg_only(),
         "rag_only":RetrieverConfig.rag_only(),
     }[abl]
+
+    # Apply custom token budget if specified
+    if budget:
+        retriever_cfg.lane_a_budget = int(budget * 0.4)
+        retriever_cfg.lane_b_budget = int(budget * 0.4)
 
     click.echo(f"⚙️  Retrieving context (ablation={abl})...")
     retriever = ContextRetriever(kg, vs, chunk_id_map, retriever_cfg)
@@ -386,6 +394,75 @@ def info(project_path: str, db_dir: str):
     click.echo(f"⚠️  Unresolved: {meta.get('unresolved')}")
     click.echo(f"⏱️  Index time: {meta.get('elapsed_s')}s")
     click.echo(f"🧠 Embedding: {meta.get('embedding')}")
+
+
+# ---------------------------------------------------------------------------
+# nodes command — list available nodes for a project
+# ---------------------------------------------------------------------------
+
+@cli.command()
+@click.argument("project_path", type=click.Path(exists=True, file_okay=False))
+@click.option("--db-dir",   default=None)
+@click.option("--type",     "node_type", default=None,
+              type=click.Choice(["Route","Controller","Model","Migration","Service","View"]),
+              help="Filter by node type")
+@click.option("--search",   default=None, help="Search string in node_id")
+@click.option("--limit",    default=20, type=int, help="Max results to show")
+def nodes(project_path: str, db_dir: str, node_type: str, search: str, limit: int):
+    """
+    List available node IDs in the project index.
+    Use this to find the correct --node-id for the analyze command.
+
+    Example:
+      python cli.py nodes ./invoiceninja --type Model
+      python cli.py nodes ./invoiceninja --search Invoice
+    """
+    db = _db_dir(project_path, db_dir)
+    meta = _load_index_meta(db)
+    if meta is None:
+        click.echo(f"❌ No index found. Run: python cli.py index {project_path}", err=True)
+        sys.exit(1)
+
+    import pickle
+    with open(os.path.join(db, "kg.pkl"), "rb") as f:
+        saved = pickle.load(f)
+    kg = saved["kg"]
+
+    from m2_kg_builder.schema import NodeType as NT
+
+    # Collect all nodes
+    all_nodes = []
+    type_map = {
+        "Route": NT.ROUTE, "Controller": NT.CONTROLLER, "Model": NT.MODEL,
+        "Migration": NT.MIGRATION, "Service": NT.SERVICE, "View": NT.VIEW,
+    }
+
+    if node_type:
+        types_to_show = [type_map[node_type]]
+    else:
+        types_to_show = list(type_map.values())
+
+    for nt in types_to_show:
+        for nid in sorted(kg.nodes_by_type(nt)):
+            if search is None or search.lower() in nid.lower():
+                all_nodes.append((nt.value, nid))
+
+    # Display
+    click.echo(f"📊 {len(all_nodes)} nodes found" +
+               (f" (showing first {limit})" if len(all_nodes) > limit else ""))
+    click.echo()
+
+    shown = 0
+    current_type = None
+    for nt_val, nid in all_nodes[:limit]:
+        if nt_val != current_type:
+            current_type = nt_val
+            click.echo(f"[{nt_val}]")
+        click.echo(f"  {nid}")
+        shown += 1
+
+    if len(all_nodes) > limit:
+        click.echo(f"\n  ... and {len(all_nodes)-limit} more. Use --limit or --search to filter.")
 
 
 # ---------------------------------------------------------------------------

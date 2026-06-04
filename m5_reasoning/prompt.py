@@ -59,33 +59,18 @@ OUTPUT_SCHEMA = f"""{{
 # System prompt (L1 closed-world)
 # ---------------------------------------------------------------------------
 
-SYSTEM_PROMPT = """You are an expert Laravel code analyst performing change impact analysis.
-
-## YOUR TASK
-Given a code change scenario and relevant context extracted from the codebase,
-identify which components are impacted by the change.
-
-## STRICT RULES — READ CAREFULLY
-1. ONLY refer to components that appear in the CONTEXT BELOW.
-   Do NOT invent, assume, or hallucinate component names or relationships.
-2. Every node_id you mention MUST appear verbatim in the context.
-3. Every dependency_chain MUST start with the changed component and end with the impacted component.
-4. Use ONLY the node_ids exactly as they appear in the context (case-sensitive, including backslashes).
-
-## OUTPUT FORMAT
-Respond with ONLY valid JSON matching this schema — no markdown, no explanation outside JSON:
-
-""" + OUTPUT_SCHEMA + """
-
-## IMPACT CATEGORIES
-- direct   (hop 1): Components that DIRECTLY use or depend on the changed component.
-- indirect (hop 2): Components that depend on direct-impact components.
-- potential(hop 3): Components that may be affected — flag as "needs verification".
-
-## CONFIDENCE LEVELS
-- HIGH   : Dependency confirmed via static analysis (structural lane)
-- MEDIUM : Dependency inferred via semantic similarity
-- LOW    : Speculative — mention only if clearly relevant"""
+SYSTEM_PROMPT = (
+    "You are a Laravel code analyst. Analyze code change impact.\n"
+    "OUTPUT: respond with ONLY a JSON object, no markdown, no explanation.\n"
+    "START your response with { and END with }\n\n"
+    "JSON schema:\n" + OUTPUT_SCHEMA + "\n\n"
+    "RULES:\n"
+    "1. Only use node_ids from the VALID NODE IDs list provided.\n"
+    "2. dependency_chain must start with the changed node and end with the impacted node.\n"
+    "3. direct = immediately affected, indirect = transitively affected, potential = possibly affected.\n"
+    "4. confidence: HIGH=confirmed, MEDIUM=likely, LOW=speculative.\n"
+    "5. source: structural=from graph, semantic=from code similarity, both=confirmed by both."
+)
 
 
 # ---------------------------------------------------------------------------
@@ -98,55 +83,40 @@ def build_user_message(
     context: MergedContext,
 ) -> str:
     """
-    Build the user message with:
-      - Change scenario description
-      - Valid node IDs (for L3 validation reference)
-      - Traversal summary (hop categories)
-      - Retrieved context chunks
+    Build user message for LLM.
+    Strategy: put ALL BFS traversal nodes explicitly so LLM
+    can report them even without detailed chunk context.
     """
-    # Traversal summary
     t = context.traversal
-    direct_ids   = "\n".join(f"  - {nid}" for nid in t.direct)   or "  (none)"
-    indirect_ids = "\n".join(f"  - {nid}" for nid in t.indirect) or "  (none)"
-    potential_ids= "\n".join(f"  - {nid}" for nid in t.potential)or "  (none)"
 
-    # Valid node IDs hint: only node_ids from context chunks + dependency chains
-    # (not the entire KG) to avoid bloating the prompt for large projects like invoiceninja
-    context_node_ids = context.valid_node_ids()
-    kg_node_ids = set(t.direct) | set(t.indirect) | set(t.potential)
-    valid_ids = sorted(context_node_ids | kg_node_ids)
-    valid_ids_str = "\n".join(f"  - {nid}" for nid in valid_ids)
+    # ALL traversal nodes (no limit) — this is the KEY for high recall
+    direct_str = "\n".join(f"  - {n}" for n in t.direct) or "  (none)"
+    indirect_str = "\n".join(f"  - {n}" for n in t.indirect) or "  (none)"
+    potential_str = "\n".join(f"  - {n}" for n in t.potential) or "  (none)"
 
-    # Context chunks
-    prompt_context = context.to_prompt_context()
+    # Valid node IDs = all traversal nodes + source
+    all_valid = set(t.direct + t.indirect + t.potential)
+    all_valid.add(source_node_id)
+    # Also add semantic lane nodes
+    all_valid.update(context.valid_node_ids())
+    valid_ids_str = "\n".join(f"  - {n}" for n in sorted(all_valid))
 
-    return f"""## CHANGE SCENARIO
-{query}
+    # Minimal code context (just to help with reasons)
+    prompt_context = context.to_prompt_context(max_chunk_chars=200)
 
-## CHANGED COMPONENT
-{source_node_id}
-
-## STRUCTURAL DEPENDENCY ANALYSIS (from Knowledge Graph BFS)
-Direct dependents (hop 1 — pasti terdampak):
-{direct_ids}
-
-Indirect dependents (hop 2 — sangat mungkin terdampak):
-{indirect_ids}
-
-Potential dependents (hop 3 — perlu dikonfirmasi):
-{potential_ids}
-
-## VALID NODE IDs (you may ONLY use these in your response)
-{valid_ids_str}
-
-## RETRIEVED CODE CONTEXT
-{prompt_context}
-
-## INSTRUCTION
-Analyze the change scenario above.
-For each impacted component, provide node_id, reason, dependency_chain, confidence, and source.
-Only include components from the VALID NODE IDs list above.
-Respond with valid JSON only."""
+    return (
+        f"CHANGE SCENARIO: {query}\n"
+        f"CHANGED COMPONENT: {source_node_id}\n\n"
+        f"KNOWLEDGE GRAPH ANALYSIS (static dependency extraction):\n"
+        f"Direct impact (hop 1 - definitely affected):\n{direct_str}\n\n"
+        f"Indirect impact (hop 2 - likely affected):\n{indirect_str}\n\n"
+        f"Potential impact (hop 3 - possibly affected):\n{potential_str}\n\n"
+        f"VALID NODE IDs for your response:\n{valid_ids_str}\n\n"
+        f"CODE CONTEXT (for reasoning):\n{prompt_context}\n\n"
+        f"Task: For EACH node listed above, explain WHY it is impacted.\n"
+        f"Include ALL direct and indirect nodes in your response.\n"
+        f"Return JSON only. Start with {{."
+    )
 
 
 # ---------------------------------------------------------------------------

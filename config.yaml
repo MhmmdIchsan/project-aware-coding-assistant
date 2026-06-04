@@ -4,8 +4,13 @@
 # LLM Provider
 llm:
   provider: ollama          # ollama | claude | stub
-  model: llama3.2           # ollama model name; ignored for claude
+  model: llama3.2:1b         # options: llama3.2 (2GB,slower) | llama3.2:1b (0.6GB,faster)
   base_url: http://localhost:11434  # Ollama server URL
+
+  # Speed vs quality tradeoff:
+  # llama3.2    = 3B params, ~60-120s per query, better quality
+  # llama3.2:1b = 1B params, ~10-20s per query, acceptable quality
+  # phi3:mini   = 3.8B params, very fast on CPU
 
 # Knowledge Graph
 kg:

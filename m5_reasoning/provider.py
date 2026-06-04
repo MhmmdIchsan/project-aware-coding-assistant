@@ -132,11 +132,6 @@ class OllamaProvider(LLMProvider):
 
         full_prompt = f"{system_prompt}\n\n{user_message}"
         t0 = time.time()
-        
-        # Log prompt size for debugging
-        prompt_chars = len(system_prompt) + len(user_message)
-        prompt_tokens_est = prompt_chars // 4  # rough estimation
-        print(f"📤 Sending to Ollama: {prompt_tokens_est} tokens (~{prompt_chars} chars)")
 
         try:
             payload = {
@@ -146,28 +141,30 @@ class OllamaProvider(LLMProvider):
                     {"role": "user",   "content": user_message},
                 ],
                 "stream": False,
+                "format": "json",
                 "options": {
                     "temperature": temperature,
-                    "seed": 42,         # reproducibility
+                    "seed": 42,
+                    "num_predict": 1024,  # limit response length
+                    "num_ctx": 4096,      # explicit context window
+                    "top_p": 0.9,
+                    "repeat_penalty": 1.1,
                 },
             }
-            # Increased timeout to handle large context for big projects
+            token_est = len((system_prompt + user_message).split()) * 1.3
+            print(f"📤 Sending to Ollama (~{int(token_est)} tokens)")
+            print(f"   Model: {self._model} | JSON mode: ON", flush=True)
+
             resp = requests.post(
                 f"{self._base_url}/api/chat",
                 json=payload,
-                timeout=180,
+                timeout=180,  # 3 min for local llama3.2
             )
-            print("MODEL:", self._model)
-            print("Status:", resp.status_code)
-            if resp.status_code != 200:
-                print("ERROR Response:", resp.text[:1000])
-            else:
-                print("Response length:", len(resp.text), "chars")
-
             resp.raise_for_status()
             data = resp.json()
             response_text = data["message"]["content"]
             duration = time.time() - t0
+            print(f"✅ Response: {len(response_text)} chars in {duration:.1f}s", flush=True)
 
             log = LLMCallLog(
                 provider="ollama",
