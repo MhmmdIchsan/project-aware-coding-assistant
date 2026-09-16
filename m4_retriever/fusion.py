@@ -205,14 +205,16 @@ class ContextRetriever:
         self,
         kg: KnowledgeGraph,
         vector_store: VectorStore,
-        chunk_id_map: dict[str, str],
+        chunk_id_map: dict[str, str] | dict[str, list[str]],
         config: Optional[RetrieverConfig] = None,
     ) -> None:
         """
         Args:
             kg           : built KnowledgeGraph (M2)
             vector_store : populated VectorStore (M3)
-            chunk_id_map : {node_id: chunk_id} from M3 upsert_chunks()
+            chunk_id_map : {node_id: chunk_id} from M3 upsert_chunks().
+                          Supports both {node_id: str} (legacy) and
+                          {node_id: [chunk_id, ...]} (all chunks per node).
             config       : ablation config (defaults to hybrid)
         """
         self._kg = kg
@@ -302,21 +304,26 @@ class ContextRetriever:
         for nid in traversal.potential:
             hop_map[nid] = 3
 
-        # Collect chunk_ids for all traversal nodes
+        # Collect ALL chunk_ids for all traversal nodes
+        # (chunk_id_map now has dict[str, list[str]] format)
         chunk_ids_to_fetch: list[str] = []
         nid_for_chunk: dict[str, str] = {}  # chunk_id → node_id
 
         for nid, hop in hop_map.items():
-            cid = self._chunk_id_map.get(nid)
-            if not cid:
+            cids = self._chunk_id_map.get(nid)
+            if not cids:
                 continue
-            # Ensure cid is a string (guard against list values)
-            if isinstance(cid, list):
-                cid = cid[0] if cid else None
-            if not cid or not isinstance(cid, str):
-                continue
-            chunk_ids_to_fetch.append(cid)
-            nid_for_chunk[cid] = nid
+            # Handle both old format (single string) and new format (list)
+            if isinstance(cids, list):
+                for cid in cids:
+                    if not cid:
+                        continue
+                    chunk_ids_to_fetch.append(cid)
+                    nid_for_chunk[cid] = nid
+            else:
+                # Backward compatibility: if still a string, treat as single chunk
+                chunk_ids_to_fetch.append(cids)
+                nid_for_chunk[cids] = nid
 
         if not chunk_ids_to_fetch:
             return chunks

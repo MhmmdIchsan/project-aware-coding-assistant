@@ -134,19 +134,19 @@ class VectorStore:
     ) -> dict[str, str]:
         """
         Embed and upsert chunks into ChromaDB.
-        Returns chunk_id_map: {node_id: chunk_id} for primary method chunk.
+        Returns chunk_id_map: {node_id: [chunk_id1, chunk_id2, ...]} — ALL
+        chunk_ids per node (not just the primary method chunk).
 
         Processes in batches of batch_size to avoid API rate limits.
         Idempotent: upserting the same chunk_id twice updates, not duplicates.
 
-        For nodes with multiple chunks (Controller methods), chunk_id_map
-        stores the FIRST chunk_id (properties or __construct).
-        KG Builder uses this as the bridge attribute on the node.
+        Lane A (graph-seeded retrieval) uses this to fetch the full code
+        context of every traversal node, not just a single method.
         """
         if not chunks:
             return {}
 
-        chunk_id_map: dict[str, str] = {}
+        chunk_id_map: dict[str, list[str]] = {}
 
         for batch_start in range(0, len(chunks), batch_size):
             batch = chunks[batch_start: batch_start + batch_size]
@@ -175,10 +175,11 @@ class VectorStore:
                 metadatas=metadatas,
             )
 
-            # Record first chunk_id per node_id
+            # Record ALL chunk_ids per node_id (was: only first chunk_id)
             for chunk in batch:
                 if chunk.node_id not in chunk_id_map:
-                    chunk_id_map[chunk.node_id] = chunk.chunk_id
+                    chunk_id_map[chunk.node_id] = []
+                chunk_id_map[chunk.node_id].append(chunk.chunk_id)
 
         return chunk_id_map
 

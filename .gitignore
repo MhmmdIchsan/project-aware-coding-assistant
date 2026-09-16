@@ -1,0 +1,25 @@
+# Results / build artifacts
+results/
+
+# Dataset projects (pinned real-world Laravel repos — data, not source)
+datasets/
+
+# Index build artifacts (KG pickle + ChromaDB)
+.paassist*/
+.paassist/
+
+# Byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
